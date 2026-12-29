@@ -1,0 +1,107 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src 'self' file:; media-src blob:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; object-src 'none'; connect-src 'none'; base-uri 'none'">
+  <title>风从锦绣来 · 合肥大学三维校园导览</title>
+  <link rel="stylesheet" href="guide.css">
+  <script src="route.js" defer></script>
+  <script src="flight.js" defer></script>
+  <script src="guide.js" defer></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="bird" viewBox="0 0 100 62">
+      <path fill="currentColor" d="M1 10Q27 9 47 30Q51 25 55 30Q73 18 99 24Q70 27 58 38L55 43L61 57L52 49L40 58L46 41Q35 21 1 10Z"/>
+    </symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M15 4h5v5M9 20H4v-5M4 9V4h5m11 11v5h-5"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M5 5l14 14M5 19 19 5"/></symbol>
+  </svg>
+  <header>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 92 55" aria-hidden="true"><use href="#bird" y="11" width="68" height="41"/><use href="#bird" x="56" width="34" height="22"/></svg>
+      <div><h1>风从锦绣来</h1><p>合肥大学 · 三维校园导览</p></div>
+    </div>
+    <button id="how" type="button">在 Blender 中定位 <span aria-hidden="true">↗</span></button>
+  </header>
+  <main>
+    <noscript>请启用本地 JavaScript，或查看同目录的 film.md 镜头表。</noscript>
+    <section class="panels" aria-label="取景位置和实渲画面">
+      <div class="map-side">
+        <div class="label"><h2>锦绣大道两侧</h2>
+          <div class="modes" role="group" aria-label="选择影片">
+            <button type="button" id="oneTake" aria-pressed="false">连续航拍</button>
+            <button type="button" id="montage" aria-pressed="true">分镜集</button>
+          </div>
+        </div>
+        <div class="map">
+          <img src="img/plan.jpg" width="2400" height="1350" alt="模型总平面，左上为一期，右下为二、三期">
+          <div class="compass" aria-hidden="true"><b>N</b><svg viewBox="0 0 24 38"><path d="M12 0 1 37l11-7 11 7Z" fill="white"/><path d="M12 0v30l11 7Z" fill="#b5c9c4"/></svg></div>
+          <svg id="pathMap" viewBox="0 0 1600 900" preserveAspectRatio="none" class="anchor" aria-hidden="true" hidden>
+            <polyline id="wholeTrack" fill="none" stroke="#152a31" stroke-opacity=".85" stroke-width="11"/>
+            <polyline id="goldTrack" fill="none" stroke="#ffcc72" stroke-width="5" stroke-dasharray="12 6"/>
+            <g id="drone"><path d="M0 -45 L24 22 L0 13 L-24 22 Z" fill="#fff7e5" stroke="#18352e" stroke-width="5" stroke-linejoin="round"/>
+              <circle r="8" fill="#ce571c"/></g>
+          </svg>
+          <div id="pins" role="group" aria-label="选择取景区域"></div>
+        </div>
+        <div class="map-foot">
+          <button type="button" id="linkFilm" aria-controls="player" title="选择本机的 100 秒航拍或 64 秒分镜版 MP4，仅在当前页面播放">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0"/><path fill="currentColor" d="M9 6.8v10.4l8-5.2z"/></svg>
+            <span id="linkLabel">播放本地成片</span>
+          </button>
+          <input type="file" id="pickFilm" accept="video/mp4,.mp4" hidden>
+          <p id="mapHint">北向上 · 点选地点切换镜头</p>
+          <button type="button" id="mapZoom">查看全图 <svg aria-hidden="true"><use href="#plus"/></svg></button>
+        </div>
+        <p role="status" id="mediaInfo"></p>
+      </div>
+      <article>
+        <div class="label"><span id="zone"></span><span id="position"></span></div>
+        <button class="frame" type="button" id="zoom" aria-label="放大当前画面">
+          <img id="photo" alt="" width="1280" height="720">
+          <svg aria-hidden="true"><use href="#plus"/></svg>
+        </button>
+        <video class="frame" id="player" controls playsinline preload="metadata" hidden aria-label="风从锦绣来 · 本地视频"></video>
+        <div class="copy" aria-live="polite" aria-atomic="true">
+          <div class="across"><h2 id="title"></h2><span id="cam"></span></div>
+          <p id="note"></p>
+        </div>
+      </article>
+    </section>
+    <section class="reel" aria-label="镜头表">
+      <div class="across">
+        <div class="filters" role="group" aria-label="筛选镜头">
+          <button type="button" data-filter="all">全片 <span>24</span></button>
+          <button type="button" data-filter="west">一期</button>
+          <button type="button" data-filter="east">二、三期</button>
+          <button type="button" data-filter="hall">游泳馆</button>
+        </div>
+        <div class="directions">
+          <button type="button" id="prevShot" aria-label="上一个镜头"><svg aria-hidden="true"><use href="#next"/></svg></button>
+          <button type="button" id="nextShot" aria-label="下一个镜头"><svg aria-hidden="true"><use href="#next"/></svg></button>
+        </div>
+      </div>
+      <div id="strip" role="group" aria-label="按影片顺序浏览镜头"></div>
+    </section>
+  </main>
+  <footer><span>© HFUU Campus Contributors　·　非官方三维重建</span><a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer">模型与渲染图 CC BY 4.0 ↗</a></footer>
+  <dialog id="lightbox" aria-labelledby="largeText">
+    <img id="largeImage" alt=""><div id="largeText"></div>
+    <button type="button" class="close" aria-label="关闭大图"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  </dialog>
+  <dialog id="tips" aria-labelledby="usage">
+    <h2 id="usage">从导览回到模型</h2>
+    <p>打开校园总工程，在大纲展开「91　机位」，按画面下方的编号选择相机。</p>
+    <p>鼠标移到 3D 视图，按 <kbd>Ctrl</kbd> + <kbd>小键盘 0</kbd> 设为活动相机。按 <kbd>F12</kbd> 渲染。影片里的相机会移动，构图与固定机位略有差别。</p>
+    <p>「分镜集」展示各镜头中间帧。可用方向键切换、点画面放大、按 Esc 返回。图上的标记代表取景区域，模型含尺寸推测，请勿用于导航。</p>
+    <p>「连续航拍」用一台相机飞行 100 秒，12 个标记方便定位。地图朝北，箭头表示相机位置和朝向。结尾相机飞到图外时，箭头会停在图边。高度相对模型零平面计算。可用 tools/flight_camera.py 载入航线。</p>
+    <p>点击「播放本地成片」选择 100 秒航拍或 64 秒分镜版 MP4。页面根据影片时长切换导览，点击地图即可跳转。文件只在本页读取，关闭后不会保留。</p>
+    <button type="button" class="close" aria-label="关闭帮助"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  </dialog>
+</body>
+</html>
